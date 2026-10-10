@@ -1,0 +1,11 @@
+{
+  "_comment": "Illustrative assumptions, editable. Relative emission rates per vehicle class (trucks/buses high NOx/PM, 2W/3W high CO).",
+  "factors": {
+    "2W":    { "pm25": 0.08, "nox": 0.12, "co": 1.60 },
+    "3W":    { "pm25": 0.15, "nox": 0.28, "co": 1.35 },
+    "car":   { "pm25": 0.10, "nox": 0.35, "co": 0.65 },
+    "LCV":   { "pm25": 0.50, "nox": 1.30, "co": 0.45 },
+    "bus":   { "pm25": 1.40, "nox": 4.80, "co": 0.85 },
+    "truck": { "pm25": 2.60, "nox": 8.20, "co": 1.20 }
+  }
+}

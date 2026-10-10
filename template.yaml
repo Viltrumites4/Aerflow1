@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Plume Twin - collector, what-if engine, Strands agent
+
+Parameters:
+  TomTomKey:        {Type: String, NoEcho: true}
+  ApiToken:         {Type: String, NoEcho: true}
+  CenterLat:        {Type: String, Default: "19.2322"}
+  CenterLon:        {Type: String, Default: "72.9761"}
+  HalfSizeM:        {Type: String, Default: "1000"}
+  StationLat:       {Type: String, Default: "0"}
+  StationLon:       {Type: String, Default: "0"}
+  OpenAQKey:        {Type: String, NoEcho: true, Default: ""}
+  OpenAQLocationId: {Type: String, Default: "0"}
+  OpenAQSensorId:   {Type: String, Default: "0"}
+  GroqApiKey:       {Type: String, NoEcho: true, Default: ""}
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    MemorySize: 512
+    Environment:
+      Variables:
+        BUCKET: !Ref SnapshotBucket
+        API_TOKEN: !Ref ApiToken
+        CENTER_LAT: !Ref CenterLat
+        CENTER_LON: !Ref CenterLon
+        HALF_SIZE_M: !Ref HalfSizeM
+
+Resources:
+  SnapshotBucket:
+    Type: AWS::S3::Bucket
+
+  PlumeApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: ["content-type", "x-api-token"]
+        AllowMethods: ["GET", "POST", "OPTIONS"]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: plume-collector
+      CodeUri: src/collector/
+      Handler: app.lambda_handler
+      Timeout: 90
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref SnapshotBucket}
+      Environment:
+        Variables:
+          TOMTOM_KEY: !Ref TomTomKey
+          STATION_LAT: !Ref StationLat
+          STATION_LON: !Ref StationLon
+          OPENAQ_KEY: !Ref OpenAQKey
+          OPENAQ_LOCATION_ID: !Ref OpenAQLocationId
+          OPENAQ_SENSOR_ID: !Ref OpenAQSensorId
+      Events:
+        Every30Min:
+          Type: Schedule
+          Properties:
+            Schedule: rate(30 minutes)
+
+  EngineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: plume-engine
+      CodeUri: src/engine/
+      Handler: app.lambda_handler
+      MemorySize: 1024
+      Timeout: 28
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref SnapshotBucket}
+        - LambdaInvokePolicy: {FunctionName: !Ref CollectorFunction}
+      Environment:
+        Variables:
+          COLLECTOR_FUNCTION: !Ref CollectorFunction
+      Events:
+        GetSnapshot:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /snapshot, Method: GET}
+        GetPlaces:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /places, Method: GET}
+        PostScenario:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /scenario, Method: POST}
+
+  AgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: plume-agent
+      CodeUri: src/agent/
+      Handler: app.lambda_handler
+      MemorySize: 512
+      Timeout: 28
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref EngineFunction}
+      Environment:
+        Variables:
+          ENGINE_FUNCTION: !Ref EngineFunction
+          GROQ_API_KEY: !Ref GroqApiKey
+      Events:
+        Chat:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /chat, Method: POST}
+        Interpret:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /interpret, Method: POST}
+        Explain:
+          Type: HttpApi
+          Properties: {ApiId: !Ref PlumeApi, Path: /explain, Method: POST}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${PlumeApi}.execute-api.${AWS::Region}.amazonaws.com"
+  BucketName:
+    Value: !Ref SnapshotBucket

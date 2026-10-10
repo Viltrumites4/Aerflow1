@@ -1,0 +1,8 @@
+{
+  "name": "AerFlow",
+  "description": "Atmospheric digital twin simulating traffic diversion scenarios and real-time PM2.5 air pollution dispersion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

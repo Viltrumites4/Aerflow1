@@ -1,0 +1,11 @@
+{
+  "_comment": "Illustrative assumptions, editable. Directionally reflects Indian urban road distributions (e.g. trucks heavier on trunks at night, 2W/3W dominating small-city streets).",
+  "tier2": {
+    "trunk": { "2W": 0.25, "3W": 0.10, "car": 0.30, "LCV": 0.15, "bus": 0.05, "truck": 0.15 },
+    "primary": { "2W": 0.40, "3W": 0.15, "car": 0.25, "LCV": 0.10, "bus": 0.05, "truck": 0.05 },
+    "secondary": { "2W": 0.50, "3W": 0.20, "car": 0.20, "LCV": 0.07, "bus": 0.02, "truck": 0.01 },
+    "tertiary": { "2W": 0.55, "3W": 0.22, "car": 0.18, "LCV": 0.04, "bus": 0.01, "truck": 0.00 },
+    "street": { "2W": 0.60, "3W": 0.20, "car": 0.18, "LCV": 0.02, "bus": 0.00, "truck": 0.00 },
+    "service": { "2W": 0.60, "3W": 0.20, "car": 0.18, "LCV": 0.02, "bus": 0.00, "truck": 0.00 }
+  }
+}

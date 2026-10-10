@@ -1,0 +1,71 @@
+{
+  "full_diversion": {
+    "closed_pieces": 8,
+    "closed_m": 3717,
+    "receiving_pieces": 2,
+    "closed_ids": [
+      9,
+      11,
+      12,
+      13,
+      14,
+      64,
+      212,
+      297
+    ],
+    "target_ids": [
+      34,
+      35
+    ],
+    "area_mean_change": 0.2,
+    "area_baseline_mean": 63.0,
+    "grid_length": 1681,
+    "warnings_count": 1,
+    "notes_count": 4
+  },
+  "pure_closure": {
+    "closed_pieces": 8,
+    "closed_m": 3717,
+    "receiving_pieces": 0,
+    "closed_ids": [
+      9,
+      11,
+      12,
+      13,
+      14,
+      64,
+      212,
+      297
+    ],
+    "target_ids": [],
+    "area_mean_change": -1.0,
+    "area_baseline_mean": 63.0,
+    "grid_length": 1681,
+    "warnings_count": 0,
+    "notes_count": 4
+  },
+  "half_diversion": {
+    "closed_pieces": 8,
+    "closed_m": 3717,
+    "receiving_pieces": 2,
+    "closed_ids": [
+      9,
+      11,
+      12,
+      13,
+      14,
+      64,
+      212,
+      297
+    ],
+    "target_ids": [
+      34,
+      35
+    ],
+    "area_mean_change": -0.4,
+    "area_baseline_mean": 63.0,
+    "grid_length": 1681,
+    "warnings_count": 1,
+    "notes_count": 4
+  }
+}
